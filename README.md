@@ -1,43 +1,59 @@
-# Breast Cancer (IDC) Detection from Tissue Images with a CNN
+# Breast Cancer (IDC) Detection from Histology Images using a CNN
 
-This project uses a small deep learning model to tell if a breast tissue image shows cancer or not. IDC (invasive ductal carcinoma) is the most common type of breast cancer.
+A deep learning project that looks at small microscope images of breast tissue and predicts whether they show **Invasive Ductal Carcinoma (IDC)**, the most common type of breast cancer.
 
-## About this project
-This was a team project in my Medical Imaging course at Salim Habib University, Karachi (Fall 2023). We also wrote a course research paper about it.
+**Course:** Medical Imaging, 8th semester (Fall 2023), BS Biomedical Engineering, Salim Habib University, Karachi
+**Team:** Muhammad Uzair Rauf, Savaira Noman, Amna Feroze, Iqra Hanif
 
-## Why this topic matters to me
-It started as a course project. While working with imaging equipment in hospitals, I learned how deeply breast cancer affects a woman's life, and why awareness and finding it early are so important. This is why I want to keep working on AI for breast imaging.
+## Result
 
-## The data
-- Source: public breast tissue images from Kaggle
-- Started with 9,771 small images (patches)
-- Balanced to 3,400 images: 1,700 with cancer and 1,700 without cancer
+| Metric (test set, 340 images) | Value |
+| --- | --- |
+| Accuracy | **80.0%** (272 of 340 correct) |
+| Precision / Recall / F1 (average) | 0.80 / 0.80 / 0.80 |
 
-## What we did
-1. Balanced the data, so the model sees both classes equally.
-2. Trained a CNN with 4 blocks in TensorFlow and Keras.
-3. Tested it on 340 images.
+![Confusion matrix](images/confusion_matrix.png)
 
-## Results
-| Measure | Result |
-|---|---|
-| Accuracy | 80.0% (272 of 340) |
-| Precision | 0.80 |
-| Recall | 0.80 |
-| F1 score | 0.80 |
+## Data
 
-## Limits
-- The model is wrong for about 1 in 5 images, so it is not ready for real use.
-- It only says cancer or no cancer. It does not show where the cancer is.
-- It uses small pieces of tissue images, not full slides or patient scans.
-- The dataset is small.
+- Source: Kaggle **Breast Histopathology Images** (50×50 px RGB patches, labelled 0 = no IDC, 1 = IDC):
+  https://www.kaggle.com/datasets/paultimothymooney/breast-histopathology-images
+- The full dataset has about 278,000 patches from 162 patients. Because of Google Colab memory limits, this project used a **subset of 9,771 patches**.
+- The subset was unbalanced (8,044 no-IDC vs 1,727 IDC), so we **balanced it to 3,400 patches (1,700 per class)**.
+- The dataset is not included in this repository. Download it from Kaggle.
 
-## What I want to learn next
-- Segmentation models such as U-Net, which draw the outline of a lesion
-- Breast ultrasound images, which are used to check living patients
+![Balanced classes](images/balanced_classes.png)
+![Sample patches](images/sample_patches.png)
 
-## Tools
-Python, TensorFlow, Keras, Google Colab
+## Method
 
-## Author
-Muhammad Uzair Abdul Rauf Kapadia, Biomedical Engineering graduate, Salim Habib University, Karachi. This was a team project.
+1. Load the image patches and labels from Google Drive.
+2. Balance the two classes (1,700 each).
+3. Resize to 256×256 and normalise pixel values to 0–1.
+4. Split: 70% train (2,380), 20% validation (680), 10% test (340).
+5. Train a CNN (TensorFlow/Keras): 4 convolution blocks (32 → 64 → 128 → 130 filters) with batch normalisation and max-pooling, dropout 0.5 and a softmax output (~282k parameters).
+6. Adam optimiser (learning rate 0.001), early stopping and learning-rate reduction on plateau.
+7. Evaluate with accuracy, confusion matrix and classification report.
+
+![Accuracy](images/accuracy_curve.png)
+![Loss](images/loss_curve.png)
+
+## Limitations
+
+- Trained on a small part of the dataset (3,400 of ~278,000 patches), so results may change on the full data.
+- The gap between training and validation loss shows some overfitting.
+- Next steps: train on more data, add data augmentation, and try transfer learning (for example ResNet or EfficientNet).
+
+## How to run
+
+1. Open `IDC_Breast_Cancer_CNN.ipynb` in Google Colab.
+2. Download the Kaggle dataset and put the patient folders in your Google Drive (the notebook reads `My Drive/ImageData`).
+3. Run the cells from top to bottom. Packages: see `requirements.txt`.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `IDC_Breast_Cancer_CNN.ipynb` | Full notebook with outputs |
+| `images/` | Result charts from the notebook |
+| `requirements.txt` | Python packages used |
